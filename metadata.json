@@ -1,0 +1,7 @@
+{
+  "name": "Seva",
+  "description": "Local emergency-assistance demonstration with citizen and admin dashboards, Python aiohttp, SQLite or MySQL, OpenStreetMap and WebSocket updates.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
