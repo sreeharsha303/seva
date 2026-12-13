@@ -1,0 +1,7 @@
+{
+  "name": "Seva",
+  "description": "Educational emergency reporting prototype with FastAPI, Firebase, PostgreSQL, SQLite, and OpenStreetMap.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

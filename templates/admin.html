@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seva — Admin Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="/" class="brand">
+                <span class="brand-mark">+</span>
+                <span class="brand-name">Seva Admin</span>
+            </a>
+            <div class="nav-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="adminRefreshBtn">Refresh</button>
+                <a href="/" class="btn btn-dark btn-sm">&larr; Back to App</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-layout">
+        <section class="hero-bar">
+            <div>
+                <h1 class="hero-title">Emergency Report Console</h1>
+                <p class="hero-subtitle">Authorized administrators only. Assign and resolve are prototype statuses; no emergency responder is contacted.</p>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-box"><span class="stat-label">Total</span><strong class="stat-value" id="adminStatTotal">0</strong></div>
+                <div class="stat-box"><span class="stat-label">Pending</span><strong class="stat-value" id="adminStatPending">0</strong></div>
+                <div class="stat-box"><span class="stat-label">Assigned</span><strong class="stat-value" id="adminStatActive">0</strong></div>
+                <div class="stat-box"><span class="stat-label">Resolved</span><strong class="stat-value" id="adminStatResolved">0</strong></div>
+            </div>
+        </section>
+
+        <section class="two-col-grid">
+            <div class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Emergency Requests</h2>
+                    <div class="filter-row" style="margin:0;">
+                        <button type="button" class="chip active" data-admin-filter="all">All</button>
+                        <button type="button" class="chip" data-admin-filter="pending">Pending</button>
+                        <button type="button" class="chip" data-admin-filter="in_progress">Assigned</button>
+                        <button type="button" class="chip" data-admin-filter="resolved">Resolved</button>
+                    </div>
+                </div>
+                <div id="adminRequestsContainer" class="list-stack"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2 class="card-title">User Activity Log</h2>
+                </div>
+                <div id="adminActivitiesContainer" class="list-stack"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toastContainer" class="toast-stack"></div>
+    <script src="/static/js/admin.js?v=session-fix-1"></script>
+</body>
+</html>

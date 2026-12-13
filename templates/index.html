@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173b35">
+    <link rel="manifest" href="/static/manifest.webmanifest" crossorigin="use-credentials">
+    <link rel="icon" type="image/svg+xml" href="/static/icons/seva-192.svg">
+    <title>Seva — Emergency Assistance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container navbar">
+            <a href="#home" class="brand">
+                <span class="brand-mark">+</span>
+                <span class="brand-name">Seva</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#categories" class="nav-link">Services</a>
+                <a href="#workspace" class="nav-link">Map &amp; Report</a>
+                <a href="#directory" class="nav-link">Nearby &amp; Reports</a>
+            </nav>
+
+            <div class="nav-actions">
+                <div id="guestAuthArea">
+                    <button type="button" class="btn btn-outline btn-sm" id="openAuthModalBtn">Sign In</button>
+                </div>
+                <div id="userProfileArea" class="user-chip hidden">
+                    <span class="user-badge" id="navUsername">User</span>
+                    <a href="/admin" id="adminNavLink" class="btn btn-dark btn-sm hidden">Admin</a>
+                    <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
+                </div>
+                <a href="#workspace" class="btn btn-emergency btn-sm">Report Emergency</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-layout">
+        <!-- 1. Hero & Quick Stats -->
+        <section id="home" class="hero-bar">
+            <div>
+                <div class="location-pill">
+                    <span class="dot"></span>
+                    <span id="heroLocStatusText">Ready to detect location</span>
+                </div>
+                <h1 class="hero-title">Help is closer than you think.</h1>
+                <p class="hero-subtitle">Educational prototype only. Reports do not contact emergency responders. For immediate danger, call your official emergency number directly. Use fictional details for testing.</p>
+                <div class="hero-buttons">
+                    <a href="#workspace" class="btn btn-emergency">Report Emergency</a>
+                    <a href="#directory" class="btn btn-dark">Find Nearby Help</a>
+                    <button type="button" class="btn btn-outline" id="heroDetectGpsBtn">Use My Location</button>
+                </div>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <span class="stat-label">Active Reports</span>
+                    <strong class="stat-value" id="statActiveReports">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Resolved</span>
+                    <strong class="stat-value" id="statResolvedReports">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Nearby Services</span>
+                    <strong class="stat-value" id="statNearbyCount">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">National SOS</span>
+                    <strong class="stat-value text-emergency">112 / 108</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Emergency Categories -->
+        <section id="categories" class="card">
+            <div class="card-head">
+                <h2 class="card-title">Select Emergency Type</h2>
+                <span class="selected-indicator">Selected: <strong id="selectedCategoryText">Medical</strong></span>
+            </div>
+            <div class="category-grid">
+                <button type="button" class="category-card selected" data-category="medical" data-label="Medical">
+                    <span class="cat-code">108</span><strong>Medical</strong><span>Ambulance &amp; trauma</span>
+                </button>
+                <button type="button" class="category-card" data-category="fire" data-label="Fire">
+                    <span class="cat-code">101</span><strong>Fire</strong><span>Fire &amp; gas leak</span>
+                </button>
+                <button type="button" class="category-card" data-category="police" data-label="Police">
+                    <span class="cat-code">100</span><strong>Police</strong><span>Safety &amp; security</span>
+                </button>
+                <button type="button" class="category-card" data-category="accident" data-label="Road Accident">
+                    <span class="cat-code">108</span><strong>Accident</strong><span>Collision &amp; rescue</span>
+                </button>
+                <button type="button" class="category-card" data-category="mechanic" data-label="Rescue">
+                    <span class="cat-code">112</span><strong>Rescue</strong><span>Roadside recovery</span>
+                </button>
+                <button type="button" class="category-card" data-category="other" data-label="Other">
+                    <span class="cat-code">112</span><strong>Other</strong><span>General civic help</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. Map & Simple Emergency Form -->
+        <section id="workspace" class="two-col-grid">
+            <div class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Interactive Location Map</h2>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-outline btn-sm" id="useCurrentLocationBtn">Use My Location</button>
+                        <button type="button" class="btn btn-ghost btn-sm" id="recenterMapBtn">Recenter</button>
+                    </div>
+                </div>
+                <div class="search-row">
+                    <input type="text" id="mapAddressSearchInput" class="input" placeholder="Search street address or landmark...">
+                    <button type="button" class="btn btn-dark btn-sm" id="searchAddressBtn">Locate</button>
+                </div>
+                <div class="map-wrap">
+                    <div id="emergencyMap" class="map-canvas"></div>
+                </div>
+                <div class="map-meta-row">
+                    <span id="mapStatusMessage">Click the map or use GPS to set your location.</span>
+                    <span class="mono" id="coordDisplay">Select coordinates</span>
+                    <span class="mono" id="liveUpdatesStatus" role="status" aria-live="polite">Status updates every 15 seconds</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Report Emergency</h2>
+                </div>
+                <form id="emergencyForm" class="form-stack">
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="emergencyTypeSelect">Emergency Type</label>
+                            <select id="emergencyTypeSelect" class="input">
+                                <option value="medical">Medical Emergency</option>
+                                <option value="fire">Fire Emergency</option>
+                                <option value="police">Police Assistance</option>
+                                <option value="accident">Road Accident</option>
+                                <option value="mechanic">Rescue Assistance</option>
+                                <option value="other">Other Emergency</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="severitySelect">Severity</label>
+                            <select id="severitySelect" class="input">
+                                <option value="critical">Critical — Immediate</option>
+                                <option value="high" selected>High — Urgent</option>
+                                <option value="moderate">Moderate — Stable</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="addressInput">Address or Landmark *</label>
+                        <input type="text" id="addressInput" class="input" placeholder="e.g., MG Road Metro Station" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="latitudeInput">Latitude</label>
+                            <input type="number" step="any" id="latitudeInput" class="input mono" placeholder="Latitude" required>
+                        </div>
+                        <div class="field">
+                            <label for="longitudeInput">Longitude</label>
+                            <input type="number" step="any" id="longitudeInput" class="input mono" placeholder="Longitude" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="reporterNameInput">Your Name *</label>
+                            <input type="text" id="reporterNameInput" class="input" placeholder="Full Name" required>
+                        </div>
+                        <div class="field">
+                            <label for="contactPhoneInput">Phone Number *</label>
+                            <input type="tel" id="contactPhoneInput" class="input" placeholder="+91 98765 43210" required>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="descriptionInput">Description *</label>
+                        <textarea id="descriptionInput" class="input textarea" rows="3" placeholder="Describe what happened and assistance needed..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-emergency btn-block" id="submitEmergencyBtn">Submit Emergency Report</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 4. Nearby Services & Emergency Reports -->
+        <section id="directory" class="two-col-grid">
+            <div class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Nearby Emergency Services</h2>
+                    <button type="button" class="btn btn-ghost btn-sm" id="refreshNearbyBtn">Refresh</button>
+                </div>
+                <div class="filter-row" id="serviceFilters">
+                    <button type="button" class="chip active" data-service-filter="all">All</button>
+                    <button type="button" class="chip" data-service-filter="Hospital">Hospital</button>
+                    <button type="button" class="chip" data-service-filter="Police">Police</button>
+                    <button type="button" class="chip" data-service-filter="Fire">Fire</button>
+                </div>
+                <div id="nearbyServicesContainer" class="list-stack"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h2 class="card-title">Emergency Reports</h2>
+                    <button type="button" class="btn btn-ghost btn-sm" id="refreshReportsBtn">Refresh</button>
+                </div>
+                <div class="filter-row" id="reportFilters">
+                    <button type="button" class="chip active" data-report-filter="all">All</button>
+                    <button type="button" class="chip" data-report-filter="pending">Submitted</button>
+                    <button type="button" class="chip" data-report-filter="in_progress">Assigned</button>
+                    <button type="button" class="chip" data-report-filter="resolved">Resolved</button>
+                </div>
+                <div id="reportsListContainer" class="list-stack"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- OTP Login Modal -->
+    <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+        <div class="modal-card">
+            <div class="card-head">
+                <h2 class="card-title" id="authModalTitle">Sign In</h2>
+                <button type="button" class="close-btn" id="closeAuthModalBtn">&times;</button>
+            </div>
+
+            <form id="firebaseLoginForm" class="form-stack hidden">
+                <button type="button" class="btn btn-outline btn-block" id="firebaseGoogle">Continue with Google</button>
+                <div class="field"><label for="firebaseEmail">Email</label><input class="input" id="firebaseEmail" type="email" autocomplete="email" required maxlength="254"></div>
+                <div class="field"><label for="firebasePassword">Password</label><input class="input" id="firebasePassword" type="password" autocomplete="current-password" required minlength="6" maxlength="128"></div>
+                <p id="firebaseMessage" role="status"></p>
+                <button type="submit" class="btn btn-dark btn-block">Sign In</button>
+                <button type="button" class="btn btn-outline btn-block" id="firebaseRegister">Create account</button>
+                <button type="button" class="btn btn-ghost" id="firebaseReset">Forgot password</button>
+                <button type="button" class="btn btn-ghost" id="firebaseResend">Resend verification email</button>
+                <small>Verify your email before signing in. Use fictional report details for testing.</small>
+            </form>
+            <form id="loginStepForm" class="form-stack hidden">
+                <div class="field">
+                    <label for="authUsername">Full Name *</label>
+                    <input type="text" id="authUsername" class="input" autocomplete="name" required>
+                </div>
+                <div class="field">
+                    <label for="authPhone">Contact phone (optional, not verified)</label>
+                    <input type="tel" id="authPhone" class="input" autocomplete="tel">
+                </div>
+                <div class="field">
+                    <label for="authEmail">Email (verified by OTP) *</label>
+                    <input type="email" id="authEmail" class="input" autocomplete="email" required>
+                </div>
+                <p class="error-text hidden" id="authStep1Error" role="alert"></p>
+                <button type="submit" class="btn btn-dark btn-block">Send OTP</button>
+            </form>
+
+            <form id="otpStepForm" class="form-stack hidden">
+                <p class="otp-hint">Check your email for your 6-digit verification code.</p>
+                <div class="field">
+                    <label for="authOtpInput">6-Digit OTP *</label>
+                    <input type="text" id="authOtpInput" class="input mono otp-box" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                </div>
+                <p class="error-text hidden" id="authStep2Error" role="alert"></p>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-ghost" id="backToLoginStepBtn">&larr; Back</button>
+                    <button type="submit" class="btn btn-dark">Verify &amp; Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-stack"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="/static/js/main.js?v=firebase-draft-1"></script>
+</body>
+</html>
